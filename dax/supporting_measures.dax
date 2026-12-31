@@ -1,0 +1,74 @@
+// Supporting measures and calculated columns, transcribed from the project
+// report (Section 6 and Appendix B). The PBIX file is the authoritative source.
+
+// ---------------------------------------------------------------- Measures
+
+Operational Disruption Rate =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( Airline ), Airline[CANCELLED] = 1 || Airline[DIVERTED] = 1 ),
+    COUNTROWS ( Airline ),
+    0
+)
+
+Total Positive Arrival Delay Minutes =
+CALCULATE ( SUM ( Airline[ARR_DELAY] ), Airline[CANCELLED] = 0, Airline[ARR_DELAY] > 0 )
+
+Severe Delay Rate =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( Airline ), Airline[CANCELLED] = 0, Airline[ARR_DELAY] >= 60 ),
+    [Flights With Arrival Data],
+    0
+)
+
+Eligible Departures =
+CALCULATE ( COUNTROWS ( Airline ), Airline[CANCELLED] = 0, NOT ( ISBLANK ( Airline[DEP_DELAY] ) ) )
+
+Total Early Departures =
+CALCULATE ( COUNTROWS ( Airline ), Airline[DEP_DELAY] < 0, Airline[CANCELLED] = 0 )
+
+Early Departure Rate = DIVIDE ( [Total Early Departures], [Eligible Departures], 0 )
+
+Total Late Departures =
+CALCULATE ( COUNTROWS ( Airline ), Airline[DEP_DELAY] > 0, Airline[CANCELLED] = 0 )
+
+Late Departure Rate = DIVIDE ( [Total Late Departures], [Eligible Departures], 0 )
+
+Average Flight Duration Variance =
+CALCULATE (
+    AVERAGEX ( Airline, Airline[ELAPSED_TIME] - Airline[CRS_ELAPSED_TIME] ),
+    Airline[CANCELLED] = 0,
+    Airline[DIVERTED] = 0,
+    NOT ( ISBLANK ( Airline[ELAPSED_TIME] ) ),
+    NOT ( ISBLANK ( Airline[CRS_ELAPSED_TIME] ) )
+)
+
+Average Duration Difference =
+CALCULATE (
+    AVERAGEX ( Airline, ABS ( Airline[ELAPSED_TIME] - Airline[CRS_ELAPSED_TIME] ) ),
+    Airline[CANCELLED] = 0,
+    Airline[DIVERTED] = 0,
+    NOT ( ISBLANK ( Airline[ELAPSED_TIME] ) ),
+    NOT ( ISBLANK ( Airline[CRS_ELAPSED_TIME] ) )
+)
+
+Total Airlines = DISTINCTCOUNT ( Airline[AIRLINE] )
+
+Unique Routes = DISTINCTCOUNT ( Airline[Route] )
+
+// ------------------------------------------------------ Calculated columns
+
+Arrival Status =
+IF (
+    Airline[CANCELLED] = 1,
+    "Cancelled",
+    IF (
+        ISBLANK ( Airline[ARR_DELAY] ),
+        "No Arrival Data",
+        IF ( Airline[ARR_DELAY] < 15, "On-Time", "Delayed" )
+    )
+)
+
+Scheduled Departure Hour =
+VAR h = INT ( Airline[CRS_DEP_TIME] / 100 )
+RETURN
+    IF ( ISBLANK ( Airline[CRS_DEP_TIME] ) || h < 0 || h > 23, BLANK (), h )

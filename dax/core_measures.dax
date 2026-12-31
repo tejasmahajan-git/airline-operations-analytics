@@ -1,0 +1,199 @@
+DEFINE
+
+    // ==========================================
+    // 1. FLIGHT VOLUME
+    // ==========================================
+
+    MEASURE 'Airline'[Total Flights] =
+        COUNTROWS('Airline')
+
+    MEASURE 'Airline'[Completed Flights] =
+        CALCULATE(
+            COUNTROWS('Airline'),
+            'Airline'[CANCELLED] = 0,
+            'Airline'[DIVERTED] = 0
+        )
+
+    MEASURE 'Airline'[Cancelled Flights] =
+        CALCULATE(
+            COUNTROWS('Airline'),
+            'Airline'[CANCELLED] = 1
+        )
+
+    MEASURE 'Airline'[Diverted Flights] =
+        CALCULATE(
+            COUNTROWS('Airline'),
+            'Airline'[DIVERTED] = 1
+        )
+
+
+    // ==========================================
+    // 2. OPERATIONAL RELIABILITY
+    // ==========================================
+
+    MEASURE 'Airline'[Cancellation Rate] =
+        DIVIDE(
+            [Cancelled Flights],
+            [Total Flights],
+            0
+        )
+
+    MEASURE 'Airline'[Diversion Rate] =
+        DIVIDE(
+            [Diverted Flights],
+            [Total Flights],
+            0
+        )
+
+    MEASURE 'Airline'[Operational Completion Rate] =
+        DIVIDE(
+            [Completed Flights],
+            [Total Flights],
+            0
+        )
+
+
+    // ==========================================
+    // 3. FLIGHT PUNCTUALITY
+    // ==========================================
+
+    MEASURE 'Airline'[Flights With Arrival Data] =
+        CALCULATE(
+            COUNTROWS('Airline'),
+            'Airline'[CANCELLED] = 0,
+            'Airline'[DIVERTED] = 0,
+            NOT ISBLANK('Airline'[ARR_DELAY])
+        )
+
+    MEASURE 'Airline'[On-Time Flights] =
+        CALCULATE(
+            COUNTROWS('Airline'),
+            'Airline'[CANCELLED] = 0,
+            'Airline'[DIVERTED] = 0,
+            'Airline'[ARR_DELAY] < 15
+        )
+
+    MEASURE 'Airline'[Delayed Flights] =
+        CALCULATE(
+            COUNTROWS('Airline'),
+            'Airline'[CANCELLED] = 0,
+            'Airline'[DIVERTED] = 0,
+            'Airline'[ARR_DELAY] >= 15
+        )
+
+    MEASURE 'Airline'[On-Time Performance] =
+        DIVIDE(
+            [On-Time Flights],
+            [Flights With Arrival Data],
+            0
+        )
+
+    MEASURE 'Airline'[Flight Delay Rate] =
+        DIVIDE(
+            [Delayed Flights],
+            [Flights With Arrival Data],
+            0
+        )
+
+
+    // ==========================================
+    // 4. DELAY PERFORMANCE
+    // ==========================================
+
+    MEASURE 'Airline'[Average Arrival Delay] =
+        CALCULATE(
+            AVERAGE('Airline'[ARR_DELAY]),
+            'Airline'[CANCELLED] = 0,
+            'Airline'[DIVERTED] = 0
+        )
+
+    MEASURE 'Airline'[Average Departure Delay] =
+        CALCULATE(
+            AVERAGE('Airline'[DEP_DELAY]),
+            'Airline'[CANCELLED] = 0,
+            'Airline'[DIVERTED] = 0
+        )
+
+    MEASURE 'Airline'[Total Arrival Delay Minutes] =
+        CALCULATE(
+            SUM('Airline'[ARR_DELAY]),
+            'Airline'[CANCELLED] = 0,
+            'Airline'[DIVERTED] = 0
+        )
+
+    MEASURE 'Airline'[Total Departure Delay Minutes] =
+        CALCULATE(
+            SUM('Airline'[DEP_DELAY]),
+            'Airline'[CANCELLED] = 0,
+            'Airline'[DIVERTED] = 0
+        )
+
+
+    // ==========================================
+    // 5. FLIGHT DISTANCE & DURATION
+    // ==========================================
+
+    MEASURE 'Airline'[Total Flight Distance] =
+        SUM('Airline'[DISTANCE])
+
+    MEASURE 'Airline'[Average Flight Distance] =
+        AVERAGE('Airline'[DISTANCE])
+
+    MEASURE 'Airline'[Average Flight Duration] =
+        CALCULATE(
+            AVERAGE('Airline'[ELAPSED_TIME]),
+            'Airline'[CANCELLED] = 0,
+            'Airline'[DIVERTED] = 0
+        )
+
+    MEASURE 'Airline'[Average Taxi Out Time] =
+        CALCULATE(
+            AVERAGE('Airline'[TAXI_OUT]),
+            'Airline'[CANCELLED] = 0
+        )
+
+    MEASURE 'Airline'[Average Taxi In Time] =
+        CALCULATE(
+            AVERAGE('Airline'[TAXI_IN]),
+            'Airline'[CANCELLED] = 0
+        )
+
+
+    // ==========================================
+    // 6. FLIGHT VOLUME COMPOSITION
+    // ==========================================
+
+    MEASURE 'Airline'[Flight Status Count] =
+        [Completed Flights] +
+        [Cancelled Flights] +
+        [Diverted Flights]
+
+
+// ==========================================
+// PREVIEW ALL MEASURES
+// ==========================================
+
+EVALUATE
+
+ROW(
+    "Total Flights", [Total Flights],
+    "Completed Flights", [Completed Flights],
+    "Cancelled Flights", [Cancelled Flights],
+    "Diverted Flights", [Diverted Flights],
+    "Cancellation Rate", [Cancellation Rate],
+    "Diversion Rate", [Diversion Rate],
+    "Operational Completion Rate", [Operational Completion Rate],
+    "On-Time Flights", [On-Time Flights],
+    "Delayed Flights", [Delayed Flights],
+    "On-Time Performance", [On-Time Performance],
+    "Flight Delay Rate", [Flight Delay Rate],
+    "Average Arrival Delay", [Average Arrival Delay],
+    "Average Departure Delay", [Average Departure Delay],
+    "Total Arrival Delay Minutes", [Total Arrival Delay Minutes],
+    "Total Departure Delay Minutes", [Total Departure Delay Minutes],
+    "Total Flight Distance", [Total Flight Distance],
+    "Average Flight Distance", [Average Flight Distance],
+    "Average Flight Duration", [Average Flight Duration],
+    "Average Taxi Out Time", [Average Taxi Out Time],
+    "Average Taxi In Time", [Average Taxi In Time]
+)

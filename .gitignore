@@ -1,0 +1,9 @@
+# Source workbook exceeds GitHub's 100 MB file limit; use the Parquet copy
+*.xlsx
+~$*
+*.pbit.tmp
+
+__pycache__/
+.venv/
+.DS_Store
+Thumbs.db
